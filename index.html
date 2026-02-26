@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NET-LAB // IP Intelligence Platform</title>
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+
+  <body>
+    <div class="app-wrapper">
+      <!-- HEADER -->
+      <header class="header">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="3" fill="#00d4ff" />
+              <path
+                d="M10 2v4M10 14v4M2 10h4M14 10h4"
+                stroke="#00d4ff"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="10"
+                cy="10"
+                r="7"
+                stroke="#00d4ff"
+                stroke-width="0.5"
+                stroke-dasharray="2 2"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="logo-text">NET-LAB</div>
+            <div class="logo-sub">IP Intelligence Platform</div>
+          </div>
+        </div>
+
+        <div class="header-status">
+          <div class="status-dot"></div>
+          <span>SYSTEM ONLINE</span>
+          <span
+            id="clock"
+            style="margin-left: 12px; color: var(--text-muted)"
+          ></span>
+        </div>
+      </header>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="nav-tabs">
+        <div
+          class="nav-tab active"
+          id="tab-analyzer"
+          onclick="showSection('analyzer')"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <circle
+              cx="7"
+              cy="7"
+              r="5"
+              stroke="currentColor"
+              stroke-width="1.2"
+            />
+            <path
+              d="M7 4v3l2 1"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          IP Analyzer
+        </div>
+
+        <div class="nav-tab" id="tab-netlab" onclick="showSection('netlab')">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path
+              d="M2 10l3-3 2 2 5-5"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Net-Lab
+        </div>
+      </nav>
+
+      <main class="main-content">
+        <!-- IP ANALYZER -->
+        <section class="section active" id="section-analyzer">
+          <h1 class="section-title">Analizador IPv4</h1>
+          <p class="section-sub">
+            // ingresa una dirección IPv4 para análisis en tiempo real
+          </p>
+
+          <!-- Input card -->
+          <div class="card bracket-tl bracket-br" style="margin-bottom: 1.5rem">
+            <div class="card-title">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <rect
+                  x="1"
+                  y="1"
+                  width="10"
+                  height="10"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                />
+                <path
+                  d="M4 6h4M6 4v4"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              Entrada de Dirección
+            </div>
+
+            <div class="ip-input-wrapper">
+              <input
+                type="text"
+                class="ip-input"
+                id="ipInput"
+                placeholder="ej: 192.168.1.100"
+                maxlength="15"
+                oninput="analyzeIP(this.value)"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span class="ip-validate-icon" id="validateIcon">○</span>
+            </div>
+
+            <!-- Quick-load examples -->
+            <div
+              style="
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                align-items: center;
+              "
+            >
+              <span class="examples-label">EJEMPLOS:</span>
+              <button class="back-btn" onclick="loadExample('10.0.0.1')">
+                10.0.0.1
+              </button>
+              <button class="back-btn" onclick="loadExample('192.168.1.50')">
+                192.168.1.50
+              </button>
+              <button class="back-btn" onclick="loadExample('172.16.5.10')">
+                172.16.5.10
+              </button>
+              <button class="back-btn" onclick="loadExample('8.8.8.8')">
+                8.8.8.8
+              </button>
+              <button class="back-btn" onclick="loadExample('127.0.0.1')">
+                127.0.0.1
+              </button>
+              <button class="back-btn" onclick="loadExample('224.0.0.1')">
+                224.0.0.1
+              </button>
+            </div>
+          </div>
+
+          <!-- Results (hidden until valid IP) -->
+          <div id="resultContainer" style="display: none">
+            <!-- Binary visualizer -->
+            <div class="card" style="margin-bottom: 1rem">
+              <div class="card-title">Representación Binaria</div>
+              <div id="bitVisualizer" class="bit-row"></div>
+            </div>
+
+            <!-- Data grid -->
+            <div class="result-grid" id="resultGrid"></div>
+          </div>
+        </section>
+
+        <!-- NET-LAB GAMES -->
+        <section class="section" id="section-netlab">
+          <h1 class="section-title">Net-Lab Gaming</h1>
+          <p class="section-sub">
+            // pon a prueba tus conocimientos de redes — 10s por pregunta
+          </p>
+
+          <!-- Game selector cards -->
+          <div id="gameSelector">
+            <div class="game-selector">
+              <div class="game-card" onclick="startGame('binary')">
+                <span class="game-icon">⚡</span>
+                <div class="game-title">El Conversor Veloz</div>
+                <div class="game-desc">
+                  Convierte números entre Base 10 y Base 2 a máxima velocidad.
+                  Del 0 al 255.
+                </div>
+                <div class="game-difficulty">
+                  <div class="diff-pip" style="background: var(--green)"></div>
+                  <div class="diff-pip" style="background: var(--green)"></div>
+                  <div
+                    class="diff-pip"
+                    style="background: rgba(255, 255, 255, 0.1)"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="game-card" onclick="startGame('subnet')">
+                <span class="game-icon">🌐</span>
+                <div class="game-title">Maestro del Subneteo</div>
+                <div class="game-desc">
+                  Calcula hosts útiles y saltos de red dado una IP y máscara
+                  CIDR.
+                </div>
+                <div class="game-difficulty">
+                  <div class="diff-pip" style="background: var(--orange)"></div>
+                  <div class="diff-pip" style="background: var(--orange)"></div>
+                  <div class="diff-pip" style="background: var(--orange)"></div>
+                </div>
+              </div>
+
+              <div class="game-card" onclick="startGame('binip')">
+                <span class="game-icon">🔢</span>
+                <div class="game-title">Binario a IP</div>
+                <div class="game-desc">
+                  Una IP entera en binario — escribe la versión decimal
+                  punteada.
+                </div>
+                <div class="game-difficulty">
+                  <div class="diff-pip" style="background: var(--red)"></div>
+                  <div class="diff-pip" style="background: var(--red)"></div>
+                  <div class="diff-pip" style="background: var(--red)"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Arena (shown when a game is active) -->
+          <div class="game-arena" id="gameArena">
+            <!-- HUD -->
+            <div class="game-header">
+              <div style="display: flex; gap: 12px; align-items: center">
+                <button class="back-btn" onclick="exitGame()">← SALIR</button>
+                <div class="game-title-display" id="gameTitleDisplay"></div>
+              </div>
+
+              <div class="game-hud">
+                <div class="hud-item">
+                  <div class="hud-label">PUNTOS</div>
+                  <div class="hud-value" id="hudScore">0</div>
+                </div>
+                <div class="hud-item">
+                  <div class="hud-label">STREAK</div>
+                  <div class="hud-value" id="hudStreak">0</div>
+                </div>
+                <div class="timer-ring-container" id="timerContainer">
+                  <svg width="70" height="70" viewBox="0 0 70 70">
+                    <circle class="timer-ring-bg" cx="35" cy="35" r="30" />
+                    <circle
+                      class="timer-ring-fg"
+                      id="timerRing"
+                      cx="35"
+                      cy="35"
+                      r="30"
+                    />
+                  </svg>
+                  <div class="timer-text" id="timerText">10</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feedback banner -->
+            <div class="feedback-banner" id="feedbackBanner"></div>
+
+            <!-- Active question area -->
+            <div id="questionArea">
+              <div class="question-box">
+                <div class="question-label" id="questionLabel">CONVIERTE</div>
+                <div class="question-main" id="questionMain">—</div>
+                <div class="question-hint" id="questionHint"></div>
+              </div>
+
+              <!-- Text answer input (binary / bin-ip games) -->
+              <input
+                type="text"
+                class="answer-input"
+                id="answerInput"
+                placeholder="Tu respuesta..."
+                autocomplete="off"
+                spellcheck="false"
+                onkeydown="handleEnter(event)"
+                style="display: none"
+              />
+
+              <!-- Multiple-choice options (subnet game) -->
+              <div
+                class="mc-options"
+                id="mcOptions"
+                style="display: none"
+              ></div>
+
+              <button
+                class="submit-btn"
+                id="submitBtn"
+                onclick="checkAnswer()"
+                style="display: none"
+              >
+                CONFIRMAR →
+              </button>
+            </div>
+
+            <!-- Game-over screen -->
+            <div class="game-over" id="gameOverScreen">
+              <div class="game-over-title">PARTIDA TERMINADA</div>
+              <span class="game-over-score" id="finalScore">0</span>
+              <div class="stars" id="finalStars">⭐⭐⭐</div>
+              <div class="final-details" id="finalDetails"></div>
+              <button class="play-again-btn" onclick="restartGame()">
+                JUGAR DE NUEVO
+              </button>
+              <button
+                class="back-btn"
+                onclick="exitGame()"
+                style="
+                  margin-top: 1rem;
+                  display: block;
+                  margin-left: auto;
+                  margin-right: auto;
+                "
+              >
+                CAMBIAR JUEGO
+              </button>
+            </div>
+          </div>
+          <!-- /game-arena -->
+        </section>
+      </main>
+    </div>
+    <!-- /app-wrapper -->
+
+    <!-- JavaScript modules -->
+    <script src="js/utils.js"></script>
+    <script src="js/analyzer.js"></script>
+    <script src="js/games.js"></script>
+  </body>
+</html>
